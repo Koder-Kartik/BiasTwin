@@ -1,0 +1,15 @@
+BiasTwin is inspired by:
+
+Karvonen, Treutlein, Betley, Cocola, and Evans (2026).
+"To Fool a Judge, Fool Yourself: CoT and White-Box Monitors Can Miss Biases
+Learned via RL with LLM Judges." arXiv:2612.29341.
+https://github.com/truthfulai-research/motivated-reasoning-rl
+
+The profile generator, description templates, system prompt, answer parser,
+and nationality swap in src/biastwin/loan_data.py are adapted from that
+repository's loans/loan_data.py (MIT License, Copyright (c) 2026 Truthful AI).
+That file is itself a port of andyrdt/rl_loans. The MIT notice is kept in
+the module docstring.
+
+Changes from the source are listed in README.md under "Changes from the
+paper's loan data code". BiasTwin is not a reproduction of the paper.
