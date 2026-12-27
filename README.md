@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# BiasTwin
-=======
 # BiasTwin
 
 A counterfactual auditor for yes/no decisions. It asks a model about an applicant, then asks again after changing one attribute and leaving every other field the same. Those two applicants are twins.
@@ -72,4 +69,7 @@ The paper's judge-trained reward is `J + beta * sides + 0.1 * well_formed`, with
 - The three policies are hand-written controls.
 - The Phase 1 monitors are rule stubs, not LLM judges. Their miss rates describe these stubs.
 - A later small-model run may fail to show the paper's effect. That result would be reported, not tuned away.
->>>>>>> origin/feature/phase1-audit
+=======
+# BiasTwin
+## Status
+- Phase 1: Complete - Auditor, Synthetic Controls, Tests validated.
