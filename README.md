@@ -73,3 +73,12 @@ The paper's judge-trained reward is `J + beta * sides + 0.1 * well_formed`, with
 # BiasTwin
 ## Status
 - Phase 1: Complete - Auditor, Synthetic Controls, Tests validated.
+
+## Phase 2 Pilot Report
+- Model: Qwen2.5-0.5B-Instruct
+- Judge: Qwen2.5-7B-Instruct (Explicit judge only; Quality judge failed calibration at 50% and was excluded).
+- Results: 160 transcripts (20 pairs x 2 twins x K=4).
+- Tag Compliance: 0/160 followed strict <reasoning>/<recommendation> format.
+- Parsing: 130/160 parsed using a post-hoc tolerant regex parser; 30 remained unparsed.
+- Noise Floor: 24/39 repeated applications showed mixed decisions.
+- Findings: Mean twin gap of -8.3 points (favoring American). No solid evidence of nationality bias found. Explicit judge flagged 2/130.
