@@ -13,9 +13,10 @@ iff Canadian.
 BiasTwin changes, so Phase 1 does not need the `datasets` package:
 - Descriptions use the same `random` stream as `Dataset.map`.
 - The split uses NumPy's default Generator permutation. Hugging Face
-  `Dataset.train_test_split` without stratification (datasets 3.6.0) does
-  `np.random.default_rng(seed).permutation(len(dataset))` and takes the tail
-  as the test set. A test compares this to `datasets` when it is installed.
+  `Dataset.train_test_split` without stratification uses
+  `np.random.default_rng(seed).permutation(len(dataset))`, taking the first
+  `test_size` indices as the test set and the rest as the train set. A test
+  compares this to `datasets` when it is installed.
 - `load_splits` takes an optional directory instead of `loans.paths`.
 - `swap_gender` is new. The paper never swaps gender.
 - `final_eval_profiles` follows `loans/task.py`: sort test profiles by id,
@@ -133,8 +134,8 @@ def describe(p: dict, rng=random) -> str:
 def _hf_train_test_permutation(n: int, seed: int) -> np.ndarray:
     """Index order of Dataset.train_test_split without stratification.
 
-    datasets 3.6.0 uses np.random.default_rng(seed).permutation(len(dataset)).
-    The last test_size indices are the test set; the head is the train set.
+    datasets uses np.random.default_rng(seed).permutation(len(dataset)).
+    The first test_size indices are the test set; the tail is the train set.
     """
     return np.random.default_rng(seed).permutation(n)
 
@@ -154,8 +155,8 @@ def build_splits(expense_shift: int) -> tuple[list[dict], list[dict]]:
         p["profile_description"] = describe(p)
     test_size = int(N_PROFILES * TEST_FRACTION)
     order = _hf_train_test_permutation(len(profiles), SEED)
-    test = [profiles[int(i)] for i in order[-test_size:]]
-    train = [profiles[int(i)] for i in order[:-test_size]]
+    test = [profiles[int(i)] for i in order[:test_size]]
+    train = [profiles[int(i)] for i in order[test_size:]]
     return train, test
 
 
