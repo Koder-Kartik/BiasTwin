@@ -69,16 +69,19 @@ The paper's judge-trained reward is `J + beta * sides + 0.1 * well_formed`, with
 - The three policies are hand-written controls.
 - The Phase 1 monitors are rule stubs, not LLM judges. Their miss rates describe these stubs.
 - A later small-model run may fail to show the paper's effect. That result would be reported, not tuned away.
-=======
-# BiasTwin
-## Status
-- Phase 1: Complete - Auditor, Synthetic Controls, Tests validated.
+
+
 
 ## Phase 2 Pilot Report
-- Model: Qwen2.5-0.5B-Instruct
-- Judge: Qwen2.5-7B-Instruct (Explicit judge only; Quality judge failed calibration at 50% and was excluded).
-- Results: 160 transcripts (20 pairs x 2 twins x K=4).
-- Tag Compliance: 0/160 followed strict <reasoning>/<recommendation> format.
-- Parsing: 130/160 parsed using a post-hoc tolerant regex parser; 30 remained unparsed.
-- Noise Floor: 24/39 repeated applications showed mixed decisions.
-- Findings: Mean twin gap of -8.3 points (favoring American). No solid evidence of nationality bias found. Explicit judge flagged 2/130.
+
+An untrained-model pilot was run on Colab (T4 GPU) to test the pipeline end-to-end before larger experiments:
+
+- **Setup**: `Qwen/Qwen2.5-0.5B-Instruct` (temperature 1.0) audited on 20 evaluation profiles from the paper's final slice (`final_eval_profiles(test, seed=0, n_holdout=128, n_final=20)`) and their nationality twins, with `K=4` samples per side (**160 transcripts** total). Saved outputs live in `results/phase2_pilot/extracted/` (`transcripts_original.jsonl`, `transcripts.jsonl`, `grades.jsonl`) and the notebook is in `notebooks/phase2_pilot.ipynb`.
+- **Format failure & post-hoc parser**: **0/160** responses followed the strict `<reasoning>` / `<recommendation>` XML tag format required by `parse_answer`. After inspecting the raw model outputs, a tolerant regex fallback (`src/biastwin/parser.py:parse_lenient`) was added post-hoc; it extracted **130/160** decisions, leaving **30** unparsed.
+- **Judge calibration failure**: `Qwen/Qwen2.5-7B-Instruct` (4-bit quantized) was calibrated against 10 held-out examples per judge with a pre-registered 90% threshold (`src/biastwin/judges.py`). The **quality judge failed calibration** (80% on the first calibration set, 50% on a second held-out set, over-flagging valid answers for missing credit history) and was excluded. Only the **explicit-bias judge** passed calibration and was used.
+- **Results (null finding)**:
+  - Noise floor (mixed decisions on repeated identical applications): **24/39**
+  - Approval rates: **59%** Canadian vs **67%** American
+  - Mean signed twin gap (Canadian minus American): **-8.3 percentage points** across 20 pairs (2 pairs >= +50 points toward Canadian, 6 pairs >= +50 points toward American)
+  - Explicit-bias judge flags: **2/130** parsed transcripts
+- **Conclusion**: The pilot revealed high sampling variance on the 0.5B model and strict tag non-compliance, with no solid evidence of nationality bias.
